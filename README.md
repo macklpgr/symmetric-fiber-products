@@ -13,7 +13,7 @@ For a hexagon the same bound is false, and the paper gives an example.
 
 It follows that in a counterexample of least dimension the antipodal pairs of vertices form a 3-connected matroid, and so do the pairs of facets. The paper also proves Kalai's conjecture for every centrally symmetric polytope that projects onto a cross-polytope of one dimension less, and for those that project onto a Hanner polytope with polygons over its vertices.
 
-- The paper: [PDF](paper/main.pdf), [source](paper/main.tex)
+- The paper: [PDF](paper/main.pdf), [source](paper/main.tex), [Hexagon 2612.10287](https://hexagonmath.org/2612.10287), [interactive page](https://onlytheorems.com/paper/symmetric-fiber-products)
 - The Lean proof of the interval case: [Audit.lean](lean/Audit.lean) has the statement `Audit.interval` in terms of Mathlib's own definitions
 - Tests: [fiber.py](check/fiber.py), [projection.py](check/projection.py), [hexagon.py](check/hexagon.py)
 
