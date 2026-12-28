@@ -1,0 +1,4 @@
+'Kalai.Fiber.product_strong' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kalai.Fiber.product_rate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Kalai.Fiber.product_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.interval' depends on axioms: [propext, Classical.choice, Quot.sound]

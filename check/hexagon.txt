@@ -1,0 +1,4 @@
+N(K) = 1061  central section 93, weighted 9 * 93 = 837
+N(K x_B D) = 2507 < 2511
+59 random segments: smallest weighted count 849
+57 random parallelograms: smallest weighted count 905

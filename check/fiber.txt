@@ -1,0 +1,7 @@
+interval: 1500 pairs, smallest 3 N / (l l') = 1.0000
+cross-polytope, n = 2: 1200 pairs, smallest 3^n N / (m m') = 1.0000
+cross-polytope, n = 3: 400 pairs, smallest 3^n N / (m m') = 1.0000
+parallelogram: 300 polytopes, 571 points off the diagonals, 329 on them, smallest ratio 1.0000
+free sums: 1200 cases, smallest ratio of the gains 1.0000
+iterated maps: 1000 cases, smallest ratio of the gain to 3^5 - 3^3 1.0000
+two hexagons over an interval: N = 51, below 13^2/3

@@ -1,0 +1,818 @@
+\documentclass[11pt,a4paper]{article}
+\ifdefined\pdftrailerid\pdftrailerid{}\fi
+\usepackage[margin=30mm,top=27mm,bottom=28mm,headheight=15pt,headsep=6mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[sc]{mathpazo}
+\usepackage{amsmath,amssymb,amsthm,microtype,booktabs,fancyhdr,xcolor}
+\usepackage{tikz}
+\usepackage[unicode=true,colorlinks=true,bookmarksopen=true]{hyperref}
+\definecolor{charcoal}{HTML}{242424}
+\definecolor{slate}{HTML}{494949}
+\hypersetup{pdftitle={Faces of centrally symmetric fiber products and projections},
+ pdfauthor={Mack Grenfell},
+ pdfsubject={Face numbers of centrally symmetric polytopes and Kalai's conjecture},
+ linkcolor=charcoal,citecolor=charcoal,urlcolor=charcoal}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyhead[L]{\color{slate}\small\itshape Faces of centrally symmetric fiber products and projections}
+\fancyhead[R]{\color{slate}\small\thepage}
+\fancypagestyle{first}{\fancyhf{}\fancyfoot[C]{\small\thepage}}
+\newtheoremstyle{paper}{8pt}{8pt}{\itshape}{}{\color{charcoal}\bfseries}{.}{.5em}{}
+\theoremstyle{paper}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\co}{\operatorname{conv}}
+\newcommand{\relint}{\operatorname{relint}}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\Aff}{\operatorname{aff}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sn}{\operatorname{sign}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\J}{[-1,1]}
+\newcommand{\1}{\mathbf 1}
+\newcommand{\dto}[1]{\href{https://doi.org/#1}{doi:#1}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv:#1}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-2.4ex plus -.4ex minus -.2ex}{1.1ex plus .2ex}{\normalfont\large\bfseries\color{charcoal}}}
+\makeatother
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1.5em}
+\widowpenalty=8000\clubpenalty=8000\raggedbottom
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 3pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 3pt}
+\linespread{1.065}
+\begin{document}
+\thispagestyle{first}
+\begingroup\setlength{\parindent}{0pt}
+{\fontsize{23}{27}\selectfont\bfseries Faces of centrally symmetric\\fiber products and projections\par}
+\vspace{8pt}
+{\large Mack Grenfell\hfill{\normalsize 28 December 2026}\par}
+\endgroup\vspace{11pt}
+\noindent
+\begingroup\small\textbf{Abstract.}
+Kalai's $3^d$ conjecture says that every centrally symmetric $d$-polytope has at least $3^d$ nonempty faces. We study it for the fiber product $K\times_BD$ of two centrally symmetric polytopes that project onto the same polytope $B$. We bound its number of faces from below by the face numbers of central sections of $K$ and $D$ in three cases. In the first $B$ is an interval. In the second $B$ is a cross-polytope and the vertices of $D$ go to its vertices or its center. In the third $B$ is a parallelogram and $D$ is a cross-polytope. The bounds are sharp and are preserved by products, free sums and compositions of projections. The analogous bound for a hexagon is false. It follows that in a counterexample to Kalai's conjecture of least dimension the antipodal pairs of vertices form a $3$-connected matroid, and so do the pairs of facets.
+We also prove the conjecture for every centrally symmetric polytope that projects onto a cross-polytope with one-dimensional kernel, and for those that project onto a Hanner polytope with polygons as the fibers over its vertices.
+The interval case is also proved in Lean.
+\par\endgroup
+
+\section{Introduction}
+
+Write $N(P)$ for the number of nonempty faces of a polytope $P$, including $P$ itself. Kalai \cite{Kalai} conjectured that $N(P)\ge3^d$ for every centrally symmetric $d$-polytope $P$. The cube and the cross-polytope have exactly $3^d$ faces, and so do all \emph{Hanner polytopes}, which are built from intervals by Cartesian products and free sums. The conjecture is known for $d\le4$ \cite{SWZ} and for $d=5$ \cite{Kit,DL}. It is also known for simplicial and simple polytopes \cite{Stanley}, for the Hansen polytopes of split graphs \cite{FHSZ}, and for polytopes that are symmetric about all coordinate hyperplanes, or more generally locally anti-blocking \cite{CP,SW}. It is open for $d\ge6$.
+
+All polytopes below are real. Unless we say otherwise they are centrally symmetric about the origin, and we work in their linear spans. A \emph{projection} $K\to B$ is a linear map with image $B$. Given projections $\pi\colon K\to B$ and $\rho\colon D\to B$, put
+\[
+ K\times_BD=\{(x,y)\in K\times D:\pi(x)=\rho(y)\}.
+\]
+This is a centrally symmetric polytope of dimension $\dim K+\dim D-\dim B$, because the subspace that defines it meets the interior of $K\times D$ at the origin. Our question is whether a counterexample to Kalai's conjecture can be put together from smaller polytopes in this way.
+
+For a polytope $X\subseteq B$ let $K_X=\pi^{-1}(X)$ be the part of $K$ over $X$. If $X$ is centrally symmetric then so is $K_X$, and $\dim K_X=\dim K-\dim B+\dim X$. Define
+\[
+ \kappa(K)=\min_X\,3^{\dim B-\dim X}N(K_X),
+\]
+where $X$ runs over all centrally symmetric polytopes in $B$, including $B$ and $\{0\}$. The minimum exists, since the numbers $N(K_X)$ are integers. If Kalai's conjecture holds in all dimensions up to $\dim K$, then $\kappa(K)\ge3^{\dim K}$.
+
+\begin{theorem}\label{main}
+Let $K$ and $D$ be centrally symmetric polytopes that project onto $B$. Then
+\begin{equation}\label{rate}
+ N(K\times_BD)\ \ge\ N(K)+\kappa(K)\big(3^{-\dim B}\kappa(D)-1\big)\ \ge\ 3^{-\dim B}\kappa(K)\kappa(D)
+\end{equation}
+in each of the following cases.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] $B$ is an interval.
+\item[(b)] $B$ is a cross-polytope, and every vertex of $D$ maps to a vertex of $B$ or to $0$.
+\item[(c)] $B$ is a parallelogram and $D$ is a cross-polytope.
+\end{enumerate}
+\end{theorem}
+
+Here a cross-polytope is any invertible linear image of the standard one. The projection of $K$ is arbitrary in all three cases, and so are both projections in (a) and (c). In each case we prove more, since a few of the sections $K_X$ suffice. See Theorems~\ref{interval}, \ref{cross} and~\ref{para}. These bounds are sharp. For $K=B\times\J^a$ with the coordinate projection, equality holds in (a) and (b) with $D=B\times\J^b$, and in (c) with any coordinate projection of a standard cross-polytope $D$ to two coordinates.
+
+Neither of the two lower bounds in \eqref{rate} holds for all $B$. In Section~\ref{limits} we describe polytopes $K$ and $D$ of dimensions $4$ and $3$ that project onto a hexagon, with
+\[
+ \kappa(K)=837,\qquad\kappa(D)=27,\qquad N(K\times_BD)=2507<2511=\tfrac19\cdot837\cdot27 .
+\]
+This is not close to a counterexample to Kalai's conjecture, which asks only for $3^5=243$ faces.
+
+The first bound in \eqref{rate} keeps track of the excess $N(K)-3^{\dim K}$, and this allows us to iterate it. Suppose that Kalai's conjecture holds in all dimensions below $d$. In Section~\ref{sums} we show that then
+\[
+ N(K\times_BD)\ge3^d\qquad\text{when }\dim(K\times_BD)=d,\ \dim K>\dim B,\ \dim D>\dim B,
+\]
+for all maps $D\to B$ that arise from the maps in Theorem~\ref{main} by Cartesian products, free sums and compositions, and for all projections $K\to B$. For instance, one can take a Hanner polytope for $B$ and replace every interval in its construction by an arbitrary centrally symmetric polytope that projects onto it.
+
+In Section~\ref{least} we translate this by polarity. Choose one vector from each antipodal pair of vertices of a centrally symmetric polytope.
+
+\begin{theorem}\label{matroid}
+Let $P$ be a counterexample to Kalai's conjecture of least dimension. Then the vector matroid of the antipodal pairs of vertices of $P$ is $3$-connected, and so is that of the polar polytope $P^\circ$.
+\end{theorem}
+
+A matroid of rank $d$ is $3$-connected if it has no partition into two nonempty sets whose ranks add up to $d$, and none into two sets with at least two elements each whose ranks add up to $d+1$. So the pairs of vertices cannot be split into two sets of at least two pairs whose spans $U$ and $V$ meet only in a line. If $U\cap V$ is larger, Theorem~\ref{main} still gives restrictions, which are in Corollary~\ref{cover}. When one of the two sets consists of only two pairs of vertices, the theorem says that no hyperplane through the origin contains all but two of the antipodal pairs. De Loera et al.\ \cite[Lemma~2.7]{DL} proved this for $d=5$, with a different argument that also gives the case of equality, and they note that it extends to higher dimensions by induction.
+
+Section~\ref{projections} is independent of the rest. It concerns a single projection and does not assume the conjecture in lower dimensions.
+
+\begin{theorem}\label{proj}
+Let $P$ be a centrally symmetric $d$-polytope. Then $N(P)\ge3^d$ in each of the following cases.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] $P$ projects onto a cross-polytope of dimension $d-1$.
+\item[(b)] $P$ projects onto a Hanner polytope $H$ of dimension $d-2$, and the fiber over every vertex of $H$ is two-dimensional.
+\end{enumerate}
+\end{theorem}
+
+In terms of the polar polytope, (a) says that Kalai's conjecture holds for every centrally symmetric polytope that has a parallelepiped as a section by a hyperplane through the origin.
+
+Theorem~\ref{main}(a) in its multiplicative form has been checked in Lean. The other results have ordinary proofs, and we tested them with exact arithmetic on random examples. Section~\ref{formal} gives the details. We know of no earlier bounds for the number of faces of a fiber product. Kharoof and Okay \cite{KO} study the vertices of fiber products of certain polytopes from quantum foundations.
+
+\section{Records}\label{records}
+
+Let $\pi\colon K\to B$ be a projection. The \emph{record} of a nonempty face $F$ of $K$ is the set $\pi(\relint F)$. It is the relative interior of $\pi(F)$, and it consists of the convex combinations with positive coefficients of the images of the vertices of $F$. Different faces may have equal records, and we always count records with multiplicity. For a set $A\subseteq B$ let $n_K(A)$ be the number of faces of $K$ whose record meets $A$.
+
+Let $M$ be an affine subspace that meets $K$. The nonempty faces of $K\cap M$ correspond to the faces $F$ of $K$ with $\relint F\cap M\ne\varnothing$, and $\relint(F\cap M)=\relint F\cap M$ for these. Indeed, a point of $K\cap M$ lies in the relative interior of exactly one face of $K$ and of exactly one face of $K\cap M$, and both are determined by the inequalities of $K$ that are tight at this point. We apply this to $K\times D$ and find that
+\begin{equation}\label{pairs}
+ N(K\times_BD)\text{ is the number of pairs of a record of $K$ and a record of $D$ that meet.}
+\end{equation}
+In particular, with the inclusion $X\to B$ of a polytope $X$ in place of $\rho$,
+\begin{equation}\label{over}
+ N(K_X)=\sum_Yn_K(\relint Y),
+\end{equation}
+where $Y$ runs over the nonempty faces of $X$. This does not need the symmetry of $X$.
+
+For a nonempty face $Y$ of $B$ the preimage $\rho^{-1}(Y)$ is a face of $D$ with record $\relint Y$. The records of these faces partition $B$. Every record of $K$ lies in exactly one part, since it is relatively open and convex. So the faces $\rho^{-1}(Y)$ of $D$, which include $D$ itself, account for exactly $N(K)$ of the pairs in \eqref{pairs}. We call the remaining nonempty faces of $D$ and their records \emph{residual}, and obtain
+\begin{equation}\label{residual}
+ N(K\times_BD)=N(K)+\sum_G n_K(\text{record of }G),
+\end{equation}
+where $G$ runs over the residual faces of $D$.
+
+A \emph{cover} of a face $G$ is a face that contains $G$ as a facet.
+
+\begin{lemma}\label{lift}
+Let $K$ be any polytope, $M$ an affine subspace, $t$ an affine function on $M$ that is positive somewhere on $K\cap M$, and $U$ a relatively open subset of $K\cap M$. Then at least as many faces of $K$ have a relative interior that meets $U\cap\{t>0\}$ as have one that meets $U\cap\{t=0\}$.
+\end{lemma}
+\begin{proof}
+By the correspondence for sections we may replace $K$ by $A=K\cap M$. Let $G$ be a face of $A$ such that $\relint G$ meets $U$ in a point $x$ with $t(x)=0$. If $t$ is not constant on $G$, a small move from $x$ inside $\relint G$ leads to a point of $U$ with $t>0$, and we assign $G$ to itself.
+
+Suppose that $t$ vanishes on $G$. The tangent cone of $A$ at $x$, modulo the directions of $G$, is generated by its extreme rays, and these correspond to the covers of $G$. Since $t$ is positive somewhere on $A$, it increases along one of these rays. So $G$ has a cover $G'$ with $t>0$ on $G'\setminus G$. The points of $\relint G'$ come arbitrarily close to $x$, so $\relint G'$ meets $U\cap\{t>0\}$, and we assign $G'$ to $G$. We recover $G$ as $G'\cap\{t=0\}$, and $G'$ is not one of the faces assigned to themselves, since $\relint G'$ does not meet $\{t=0\}$.
+\end{proof}
+
+\begin{corollary}\label{mono}
+If $S\subseteq T$ are nonempty polytopes in $B$, then $n_K(\relint S)\le n_K(\relint T)$.
+\end{corollary}
+\begin{proof}
+If $T'$ is the smallest face of $T$ that contains $S$, then $\relint S\subseteq\relint T'$. So it is enough to treat the case that $S$ is a facet of $T$. Apply Lemma~\ref{lift} with $M=\pi^{-1}(\Aff T)$. For $t$ take the affine function that defines the facet $S$ and is positive on $T\setminus S$, and for $U$ the set where the inequalities of the other facets of $T$ are strict. Then $U\cap\{t=0\}$ and $U\cap\{t>0\}$ are the parts of $K$ over $\relint S$ and $\relint T$.
+\end{proof}
+
+\section{Intervals}\label{interval-section}
+
+Let $B=\J$. For $0\le s\le1$ write $K_s=K\cap\{|\pi|\le s\}$. The polytopes $X$ in the definition of $\kappa$ are $\{0\}$ and the intervals $[-s,s]$, so
+\[
+ \kappa(K)=\min\Big\{3N(K_0),\ \min_{0<s\le1}N(K_s)\Big\}.
+\]
+Write $a_+=\max(a,0)$.
+
+\begin{theorem}\label{interval}
+Let $K$ and $D$ project onto $\J$. Put $l=\kappa(K)$, $l'=\kappa(D)$, $C=N(K_0)$ and $C'=N(D_0)$. Then
+\begin{align}
+ N(K\times_{\J}D)&\ge CC'+\tfrac12(l-C)_+(l'-C')_+\ \ge\ \tfrac13ll',\label{strong}\\
+ N(K\times_{\J}D)&\ge N(K)+l\big(\tfrac13l'-1\big).\label{additive}
+\end{align}
+\end{theorem}
+\begin{proof}
+Every record is a point or an open interval. For \eqref{strong} we use all records of $D$. For \eqref{additive} we remove three faces from the list for $D$, namely $D$ itself and two opposite vertices over $1$ and $-1$. Their records partition $\J$, so by the argument for \eqref{residual} they account for $N(K)$ pairs, and it remains to find $l(l'-3)/3$ pairs in the reduced list. From now on let unprimed quantities refer to the list for $K$ and primed ones to the list for $D$ or the reduced list. In the second case replace $l'$ by $l'-3$ and $C'$ by $C'-1$. This keeps $l'\ge0$, since $\kappa(D)\ge3$.
+
+Let $A_s$ be the number of records that meet $(-s,s)$ and $c_s$ the number of records that contain $s$. So $c_0=C$. We claim that
+\begin{equation}\label{tests}
+ 3C\ge l,\qquad A_s+2c_s\ge l\quad(s>0),
+\end{equation}
+and the same for the primed quantities. For $s\le1$ the sum $A_s+2c_s$ is $N(K_s)$ by \eqref{over} and symmetry, and for $s>1$ it is $N(K)$. The three removed records contribute $1$ to $C'$ and $3$ to $A'_s+2c'_s$ for every $s>0$: for $s<1$ the interval $(-1,1)$ contributes $1+2$, for $s=1$ it contributes $1$ and the two points contribute $2$, and for $s>1$ each record contributes $1$. So \eqref{tests} holds for the reduced list with the new values of $l'$ and $C'$.
+
+There are $CC'$ pairs of records that both contain $0$. We count the remaining pairs whose intersection lies in $[0,\infty)$ by the infimum $s$ of the intersection. By symmetry there are equally many on the other side. For $s\ge0$ let $X$ be the number of open intervals that contain $s$, let $P$ be the number of records equal to $\{s\}$, and let $S$ be the number of open intervals with left end $s$. The \emph{deficit} at $s>0$ is
+\[
+ u=\tfrac12(l-A_s)_+ .
+\]
+By \eqref{tests} we have $u\le c_s=X+P$. By symmetry, $A$ increases by $2(P+S)$ just after $s$. So the deficit drops to $(u-M)_+$, where $M=P+S$, and it stays constant until the next level at which some record begins.
+
+\emph{Levels $s>0$.} The pairs whose intersection has infimum $s$ consist of an interval through $s$ and a record that begins at $s$, or of two points, or of two intervals that begin at $s$. Their number is $XM'+X'M+PP'+SS'$. We claim that
+\begin{equation}\label{drop}
+ XM'+X'M+PP'+SS'\ \ge\ uu'-(u-M)_+(u'-M')_+ .
+\end{equation}
+The right side does not decrease if we increase $u$ or $u'$. So we may replace them by $X+P$ and $X'+P'$, and then the subtracted product is $(X-S)_+(X'-S')_+$. If $S\le X$ and $S'\le X'$, the right side becomes $XM'+X'M+PP'-SS'$. Otherwise it becomes $(X+P)(X'+P')$, and we have to show that $XS'+X'S+SS'\ge XX'$. This holds since $S>X$ or $S'>X'$.
+
+\emph{The level $0$.} Here we start from the deficit $u=\frac12(l-C)_+$, and $u\le C=X+P$ by \eqref{tests}. By the proof of Lemma~\ref{lift}, every face at height $0$ has a cover on which $\pi$ is positive outside the face, and different faces have different covers. So $P\le S$. For the reduced list this remains true, because none of the three removed faces is counted in $P'$ or $S'$. Hence $u\le X+S$. Just after $0$ we have $A=C+2S$, so the deficit is $(u-S)_+$. The number of new pairs is $XS'+X'S+SS'$. It is at least $uu'-(u-S)_+(u'-S')_+$, because this difference does not decrease if we replace $u$ and $u'$ by $X+S$ and $X'+S'$, and then it is equal to $XS'+X'S+SS'$.
+
+After the last level every record has been counted in $A$, so $A=N(K)\ge l$ and the deficit is zero. The same holds for the other list. If we add up the drops at all levels, we find at least $\frac14(l-C)_+(l'-C')_+$ new pairs on the positive side, and as many on the negative side. This gives a total of at least
+\[
+ CC'+\tfrac12(l-C)_+(l'-C')_+ .
+\]
+It is at least $\frac13ll'$. If $C\ge l$ or $C'\ge l'$, this follows from \eqref{tests} for the first term alone. Otherwise the difference is $\frac16(3C-l)(3C'-l')\ge0$.
+\end{proof}
+
+\section{Cross-polytopes}\label{cross-section}
+
+Let $B_n=\{z\in\R^n:\sum_i|z_i|\le1\}$ and $[n]=\{1,\dots,n\}$. If $K$ projects onto $B_n$, let $K_T$ be the part of $K$ over $B_n\cap\R^T$, the coordinate section on $T\subseteq[n]$, and put
+\[
+ \mu(K)=\min_{T\subseteq[n]}3^{n-|T|}N(K_T)\ \ge\ \kappa(K).
+\]
+
+\begin{theorem}\label{cross}
+Let $K$ and $D$ project onto $B_n$, $n\ge1$, and suppose that every vertex of $D$ maps to $0$ or to one of the $2n$ vertices of $B_n$. Then
+\[
+ N(K\times_{B_n}D)\ \ge\ N(K)+\mu(K)\big(3^{-n}\mu(D)-1\big).
+\]
+\end{theorem}
+
+\subsection*{The records}
+
+We describe the proper faces of $B_n$ by \emph{words} $u\in\{0,1,-1\}^n$. The nonzero word $u$ belongs to the simplex $Y_u$ with the vertices $u_ie_i$ for $i\in\supp u=\{i:u_i\ne0\}$. Write $u\preceq v$ if $v$ agrees with $u$ on $\supp u$. The relative interior of $Y_u$ meets $\R^T$ exactly if $\supp u\subseteq T$, and then it lies in $\R^T$.
+
+For $D$ we use only residual records. The removed records contribute $3^{|T|}$ to $N(D_T)$, one for each nonzero word supported in $T$ and one for $D$. So $\mu(D)\ge3^n$. If $\mu(D)=3^n$, the theorem follows from \eqref{residual}. Otherwise we give each record of $K$ the weight $3^n/\mu(K)$ and each residual record of $D$ the weight $3^n/(\mu(D)-3^n)$. Then on each side the records that meet $\R^T$ have total weight at least $3^{|T|}$, since
+\[
+ N(D_T)-3^{|T|}\ \ge\ 3^{|T|-n}\big(\mu(D)-3^n\big).
+\]
+By \eqref{residual} it is enough to show that the weighted number of pairs that meet, with the weights multiplied, is at least $3^n$.
+
+\emph{Boundary records.} For $u\ne0$ let $b(u)$ and $c(u)$ be the weights of the records of $K$ and of the residual records of $D$ that lie in $\relint Y_u$, and put $b(0)=c(0)=0$. Both functions are nonnegative, they satisfy $b(-u)=b(u)$ and $c(-u)=c(u)$, and they are increasing for $\preceq$ by Corollary~\ref{mono}. For $c$ note that we removed exactly one record for each $u\ne0$. A record of $D$ in $\relint Y_u$ is all of $\relint Y_u$, because the corresponding face must have a vertex over every vertex of $Y_u$ and has none elsewhere. So the boundary records contribute $\sum_ub(u)c(u)$.
+
+\emph{Interior records.} Let $m(T)$ be the weight of the records of $K$ that meet $\R^T\cap\intr B_n$. This increases with $T$, and
+\begin{equation}\label{k-test}
+ \sum_{\supp u\subseteq T}b(u)+m(T)\ \ge\ 3^{|T|}.
+\end{equation}
+Consider a face of $D$ whose record lies in $\intr B_n$. Let $F$ be the set of the coordinates $i$ such that both $e_i$ and $-e_i$ are images of its vertices, and let $v$ be the word on $[n]\setminus F$ that lists the other nonzero images. We say that the face has type $(F,v)$. Its record is
+\begin{equation}\label{type}
+ \{z\in\intr B_n:\sn z_i=v_i\text{ for }i\notin F\}.
+\end{equation}
+Clearly every point of the record has these signs. Conversely, let $z$ be such a point. Give $\sn(z_i)e_i$ the coefficient $|z_i|$. Distribute the remaining mass $1-\sum|z_i|>0$ over the opposite pairs in $F$, equally within each pair, and over $0$ if $0$ is an image of a vertex. This is possible, because if $F=\varnothing$ then $0$ must be an image, as otherwise the record would lie in the boundary.
+
+Let $a_F(v)$ be the weight of the residual faces of type $(F,v)$. For fixed $F$ this is increasing in $v$. Indeed, let $G$ have type $(F,v)$ with $v_i=0$, and let $\varepsilon=\pm1$. As in the proof of Lemma~\ref{lift}, $G$ has a cover $G'$ on which $\varepsilon z_i$ is positive outside $G$. All vertices of $G'$ outside $G$ then map to $\varepsilon e_i$, so $G'$ has the type $(F,v+\varepsilon e_i)$, and $G$ is the part of $G'$ over $z_i=0$. The only removed face with a record in $\intr B_n$ is $D$, of type $F=[n]$, for which there is nothing to compare.
+
+Put $p_F=3^{|F|-n}\sum_va_F(v)$, the mean of $a_F$ over all words on $[n]\setminus F$. If we erase the letters outside $T$ from a random word, $a_F$ does not increase. So the mean of $a_F$ over the words supported in $T\setminus F$ is at most $p_F$. A record of type $(F,v)$ meets $\R^T$ exactly if $\supp v\subseteq T$. Hence
+\begin{equation}\label{d-test}
+ \sum_{\supp u\subseteq T}c(u)+\sum_F3^{|T\setminus F|}p_F\ \ge\ 3^{|T|}.
+\end{equation}
+
+A record of type $(F,v)$ meets records of $K$ of total weight at least $m(F)$. To see this, start with the records of $K$ that meet $\R^F\cap\intr B_n$ and add the signs of $v$ one at a time. In each step apply Lemma~\ref{lift} with the subspace over $\R^{F'}$, where $F'$ is $F$ together with the coordinates treated so far and the new coordinate $i$. For $U$ take the part over $\intr B_n$ where the earlier coordinates have the right signs, and take $t=v_iz_i$. So the interior records contribute at least $\sum_F\sum_va_F(v)m(F)=\sum_F3^{n-|F|}p_Fm(F)$, and the theorem follows from
+\begin{equation}\label{goal}
+ \sum_ub(u)c(u)+\sum_F3^{n-|F|}p_Fm(F)\ \ge\ 3^n .
+\end{equation}
+
+\subsection*{An inequality for words}
+
+We prove \eqref{goal} from \eqref{k-test} and \eqref{d-test}. We use only that the weights are nonnegative, that $b,c,m$ are increasing, that $b$ and $c$ are even, and that $b(0)=c(0)=0$. Let $\omega\in\{0,1,-1\}^n$ be a uniformly random word, so its letters are independent. Let $\omega_T$ arise from $\omega$ by replacing the letters outside $T$ by $0$. Put
+\[
+ \beta(T)=\EE\,b(\omega_T),\qquad\gamma(T)=\EE\,c(\omega_T),\qquad q_F=3^{-|F|}m(F).
+\]
+From \eqref{k-test} for $F\cap T$ and $m(F)\ge m(F\cap T)$, and from \eqref{d-test}, we get
+\begin{equation}\label{scaled}
+ q_F\ge3^{-|F\setminus T|}\big(1-\beta(F\cap T)\big),\qquad\gamma(T)\ge1-\sum_Fp_F3^{-|F\cap T|}
+\end{equation}
+for all $T$ and $F$. We have to show that $\EE[b(\omega)c(\omega)]+\sum_Fp_Fq_F\ge1$.
+
+\emph{An order of the coordinates.} Start with $P=\varnothing$. For each unused coordinate $i$ let
+\[
+ H_i(P)=\EE\,b(\omega_P+e_i)=\EE\,b(\omega_P-e_i).
+\]
+The two values agree because $b$ is even. If some unused $i$ has $H_i(P)<1$, add an $i$ with the least $H_i(P)$ to $P$ and repeat. Otherwise stop. Number the coordinates so that $1,\dots,h$ are the chosen ones in this order. Write $P_i=\{1,\dots,i\}$, $P=P_h$, $J=[n]\setminus P$ and $S_i=[n]\setminus P_{i-1}$, so $S_{h+1}=J$. For $1\le i\le h$ let
+\[
+ \Delta_i=b(\omega_{P_i})-b(\omega_{P_{i-1}})\ge0,\qquad w_i=\EE\,\Delta_i=\tfrac23\big(H_i(P_{i-1})-\beta(P_{i-1})\big).
+\]
+Then $\sum_iw_i=\beta(P)$, and
+\begin{equation}\label{order}
+ w_{i+1}\ge\tfrac13w_i\quad(i<h),\qquad1-\beta(P)\ge\tfrac12w_h\quad(h>0).
+\end{equation}
+For the first bound condition on $\omega_i=0$. The conditional mean of $\Delta_{i+1}$ is $\frac23(H_{i+1}(P_{i-1})-\beta(P_{i-1}))\ge w_i$, by the choice of $i$. For the second, $1>H_h(P_{h-1})=\beta(P_{h-1})+\frac32w_h=\beta(P)+\frac12w_h$.
+
+\emph{A combination of the bounds for $\gamma$.} The increment $\Delta_i$ vanishes if $\omega_i=0$. Condition on $\omega_i=1$. Then $\Delta_i$ depends only on the letters before $i$ and $c(\omega_{S_i})$ only on those after $i$, so they are independent. The same holds for $\omega_i=-1$, and by evenness the conditional means of $\Delta_i$ and of $c(\omega_{S_i})$ do not depend on the sign. The conditional mean $g$ of $c(\omega_{S_i})$ satisfies $\gamma(S_i)=\frac13\gamma(S_{i+1})+\frac23g$. Since $c$ is increasing,
+\[
+ \EE[\Delta_ic(\omega)]\ \ge\ \EE[\Delta_ic(\omega_{S_i})]=\tfrac12w_i\big(3\gamma(S_i)-\gamma(S_{i+1})\big).
+\]
+For the remaining increment $b(\omega)-b(\omega_P)$ replace $c(\omega)$ by $c(\omega_J)$. Given a nonzero word $\omega_J$, the conditional mean of $b(\omega)$ is at least $1$, by the stopping rule for one of its nonzero letters and monotonicity. For $\omega_J=0$ we have $c(\omega_J)=0$. Since $\omega_P$ and $\omega_J$ are independent, we have proved that
+\begin{equation}\label{reverse}
+ \EE[b(\omega)c(\omega)]\ \ge\ \sum_{i=1}^h\tfrac12w_i\big(3\gamma(S_i)-\gamma(S_{i+1})\big)+\big(1-\beta(P)\big)\gamma(J).
+\end{equation}
+By \eqref{order} the coefficient of each $\gamma(S_i)$ on the right is nonnegative after collecting terms, and the coefficients have the sum $\sum_iw_i+1-\beta(P)=1$. So we may insert the bounds \eqref{scaled} for $\gamma$. This gives $\EE[b(\omega)c(\omega)]\ge1-\sum_Fp_FR_F$ with
+\[
+ R_F=\sum_{i\le h,\ i\notin F}w_i3^{-|F\cap S_{i+1}|}+\big(1-\beta(P)\big)3^{-|F\cap J|}.
+\]
+The terms with $i\in F$ cancel, because then $3\cdot3^{-|F\cap S_i|}=3^{-|F\cap S_{i+1}|}$.
+
+\emph{The last nonzero letter.} It remains to show that $R_F\le q_F$. Let $j$ be the last nonzero coordinate of $\omega$ in $P\cap F$, or $0$ if there is none. Then $\omega_{P\cap F}\preceq\omega_{P_j}$, so
+\[
+ b(\omega_P)-b(\omega_{P\cap F})\ \ge\ b(\omega_P)-b(\omega_{P_j})\ \ge\sum_{i\le h,\ i\notin F}\Delta_i\,\1\{\omega\text{ vanishes on }F\cap(P\setminus P_i)\},
+\]
+because for $i\notin F$ the event in the last sum means that $j<i$. This event is independent of $\Delta_i$ and has probability $3^{-|F\cap(P\setminus P_i)|}$. We take expectations and multiply by $3^{-|F\cap J|}$. This bounds the sum in $R_F$ and yields
+\[
+ R_F\ \le\ 3^{-|F\cap J|}\big(1-\beta(P\cap F)\big)\ \le\ q_F,
+\]
+where the last step is \eqref{scaled} for $T=P$. This proves \eqref{goal} and Theorem~\ref{cross}.\hfill$\square$
+
+\section{Parallelograms}\label{para-section}
+
+Let $B$ be a parallelogram, and write $\ell$ for either of its closed diagonals. For $K$ projecting onto $B$ let
+\[
+ \tau(K)=\min\Big\{9N(K_{\{0\}}),\ \min_XN(K_X),\ 3\min_{\ell,\,0<t\le1}N(K_{t\ell})\Big\}\ \ge\ \kappa(K),
+\]
+where $X$ runs over all two-dimensional centrally symmetric parallelograms in $B$. For polytopes in complementary subspaces write $B\oplus E$ for their \emph{free sum}, the convex hull of $B\cup E$. Its proper faces, including the empty face, are the sets $\co(Y\cup G)$, where $Y$ and $G$ are proper faces of $B$ and $E$, possibly empty, and different pairs give different faces. This follows by maximizing a linear functional on both summands. The number of proper faces of a polytope, including the empty face, is the number of its nonempty faces. So
+\[
+ N(B\oplus E)=N(B)N(E).
+\]
+
+\begin{theorem}\label{para}
+Let $E$ be a centrally symmetric polytope, $g$ a linear map with $g(E)\subseteq B$, and $D=B\oplus E$ with the projection $(z,y)\mapsto z+g(y)$ onto $B$. Then for every projection $K\to B$
+\begin{equation}\label{para-bound}
+ N(K\times_BD)\ \ge\ N(K)+\big(N(E)-1\big)\tau(K).
+\end{equation}
+Every projection of a cross-polytope $D$ onto $B$ has this form, with a cross-polytope $E$ of dimension $\dim D-2$.
+\end{theorem}
+
+The last statement is easy. Choose vertices of $D$ over two adjacent corners of $B$. The hull of these vertices and their antipodes maps isomorphically to $B$, and the other vertices of $D$ span a cross-polytope $E$ in a complementary subspace. If there are none, $E$ is a point. Theorem~\ref{main}(c) follows, since $\kappa(D)\le N(D)=9N(E)$.
+
+\subsection*{Nine pieces}
+
+Let $a\in B$. We combine $a$ with each proper face $Y$ of $B$, including the empty one, and obtain nine convex hulls $\co(\{a\}\cup Y)$, which we call the pieces at $a$. Some of them may coincide. In this section we abbreviate $n(S)=n_K(\relint S)$ for a polytope $S\subseteq B$. Let $L(a)$ be the sum of $n(S)$ over the nine pieces at $a$, so $L(-a)=L(a)$. We shall prove that
+\begin{equation}\label{nine}
+ L(a)\ge\tau(K)\qquad\text{for all }a\in B .
+\end{equation}
+
+\begin{proof}[Proof of Theorem~\ref{para} from \eqref{nine}]
+The preimages in $D$ of the proper nonempty faces of $B$ need not be faces of the summand $B$, but we can use the latter in the same way. The proper nonempty faces of $B$ and $D$ itself are faces of $D$ whose records partition $B$ into the relative interiors of its faces. As in the proof of \eqref{residual}, they account for $N(K)$ pairs. For each proper nonempty face $G$ of $E$ choose a point $a\in g(\relint G)$. For a proper face $Y$ of $B$, empty or not, the record of the face $\co(Y\cup G)$ of $D$ consists of the images of all points $(1-t)y+te$ with $y\in\relint Y$, $e\in\relint G$ and $0<t<1$, and $t=1$ if $Y$ is empty. So it contains $\relint\co(\{a\}\cup Y)$. Hence the nine faces that belong to $G$ account for at least $L(a)\ge\tau(K)$ further pairs. There are $N(E)-1$ choices of $G$.
+\end{proof}
+
+To prove \eqref{nine} we first assume that $a$ is on neither diagonal. Call the side of $B$ that is met by the ray from $0$ through $a$ the right side, and let $v$ and $w$ be its upper and lower end. The left side has the ends $-w$ and $-v$. In square coordinates $v=(1,1)$, $w=(1,-1)$ and $a=(s,t)$ with $0<s\le1$ and $|t|<s$. The point $-a$ is strictly below the line through $a$ and $-w$ and $v$ is strictly above it, and $a$ is strictly below the line through $-a$ and $v$ and $-w$ is strictly above it. So the segments $[a,-w]$ and $[-a,v]$ meet in a point $c$ that is interior to both. Put
+\[
+ C_0=\co\{\pm a,\pm c\},\qquad C_1=\co\{\pm a,\pm v\},\qquad C_2=\co\{\pm a,\pm w\}.
+\]
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1.42cm,y=1.42cm,font=\small,
+     main/.style={line width=.65pt},other/.style={line width=.5pt,
+       dash pattern=on 3pt off 2pt},dot/.style={circle,fill=black,inner sep=1.25pt}]
+\foreach \dx in {0,5.35}{
+ \begin{scope}[shift={(\dx,0)}]
+ \coordinate (v) at (2,1.27);
+ \coordinate (w) at (2,-1.27);
+ \coordinate (nv) at (-2,-1.27);
+ \coordinate (nw) at (-2,1.27);
+ \coordinate (a) at (1,0);
+ \coordinate (b) at (-1,0);
+ \coordinate (c) at (0,.42333);
+ \coordinate (d) at (0,-.42333);
+ \draw[main] (nv) rectangle (v);
+ \node[above] at (v) {$v$}; \node[above] at (nw) {$-w$};
+ \node[below] at (w) {$w$}; \node[below] at (nv) {$-v$};
+ \ifdim\dx pt=0pt
+ \foreach \u in {v,w,nv,nw}{\draw[main] (a)--(\u);}
+ \node[dot] at (a) {}; \node[above=3pt] at (a) {$a$};
+ \node at (-.87,0) {$Z$}; \node at (1.68,0) {$R$};
+ \node at (0,.88) {$T$};\node at (0,-.88) {$T$};
+ \node[fill=white,inner sep=1pt] at (1.56,.7112) {$U$};
+ \node[fill=white,inner sep=1pt] at (1.56,-.7112) {$U$};
+ \node[fill=white,inner sep=1pt] at (-.97,.834) {$V$};
+ \node[fill=white,inner sep=1pt] at (-.97,-.834) {$V$};
+ \else
+ \fill[black!13] (a)--(c)--(b)--(d)--cycle;
+ \foreach \u in {v,w,nv,nw}{\draw[other] (b)--(\u);}
+ \foreach \u in {v,w,nv,nw}{\draw[main] (a)--(\u);}
+ \foreach \u in {a,b,c,d}{\node[dot] at (\u) {};}
+ \node[right=2pt] at (a) {$a$}; \node[left=2pt] at (b) {$-a$};
+ \node[above=2pt] at (c) {$c$}; \node[below=2pt] at (d) {$-c$};
+ \node at (0,0) {$C_0$};
+ \fi
+ \end{scope}}
+\end{tikzpicture}
+\caption{Left: the nine pieces at $a$, which are the point $a$, two segments $U$, two segments $V$, and the triangles $R$, $T$, $T$, $Z$. Right: the pieces at $a$ (solid) and at $-a$ (dashed). The two triangles $Z$ overlap in the shaded parallelogram $C_0$.}
+\label{split}
+\end{figure}
+
+\begin{lemma}\label{off}
+If $a$ is on neither diagonal, then
+\begin{equation}\label{planar}
+ L(a)\ \ge\ \tfrac12N(K)+\tfrac13N(K_{C_0})+\tfrac1{12}\big(N(K_{C_1})+N(K_{C_2})\big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+We use the pieces at $a$ and those at $-a$ together. Each type of piece gets a letter, as in the table and in Figure~\ref{split}, and we use the same letter for the average of $n$ over the pieces of this type in both lists.
+\begin{center}
+\begin{tabular}{clc}
+\toprule
+Type & Pieces at $a$ (at $-a$ apply $x\mapsto-x$) & Number in both lists\\
+\midrule
+$P$ & the point $a$ &2\\
+$U$ & segments from $a$ to $v$ and $w$ &4\\
+$V$ & segments from $a$ to $-v$ and $-w$ &4\\
+$R$ & triangle on $a$ and the right side &2\\
+$T$ & triangles on $a$ and the top or bottom side &4\\
+$Z$ & triangle on $a$ and the left side &2\\
+\bottomrule
+\end{tabular}
+\end{center}
+If $a$ is on the right side, then $R$ is a segment. The segments $V$ pass through $c$ or $-c$. Such a segment consists of a side of $C_0$, which we give the type $E_0$, and a segment that ends at a corner of $B$, which we give the type $W$. There are four pieces of each of these types. Let $C$ be the average of $n$ over $c$ and $-c$, let $b$ be its average over the four corners of $B$, and let $d$ and $e$ be its averages over the left and right side and over the top and bottom side. Put
+\[
+ M=n(C_0),\qquad M'=\tfrac12\big(n(C_1)+n(C_2)\big),\qquad m_0=n(B).
+\]
+By \eqref{over},
+\begin{align*}
+ L(a)&=P+2U+2V+R+2T+Z,\\
+ N(K_{C_0})&=M+4E_0+2P+2C,\\
+ \tfrac12\big(N(K_{C_1})+N(K_{C_2})\big)&=M'+2U+2V+2P+2b,\\
+ N(K)&=m_0+2d+2e+4b .
+\end{align*}
+Corollary~\ref{mono} gives $U\ge b$, $W\ge b$, $R\ge d$ and $T\ge e$. We expand
+\begin{align*}
+ &6L(a)-2N(K_{C_0})-\tfrac12\big(N(K_{C_1})+N(K_{C_2})\big)-3N(K)\\
+ &\qquad=10(U-b)+4(W-b)+6(R-d)+6(T-e)\\
+ &\qquad\quad+10V+6T+6Z-2M-8E_0-4C-M'-3m_0-4W .
+\end{align*}
+It remains to show that the last line is nonnegative. We do this for each record of $K$ separately.
+
+Let $Q$ be a record of $K$. Let $n_S$ be the number of pieces of type $S$ in both lists whose relative interiors meet $Q$, and let $n_C$ be the number of the points $c$ and $-c$ in $Q$. Let $i_j$ be $1$ if $Q$ meets $\intr C_j$ and $0$ otherwise, for $j=0,1,2$, and define $i$ in the same way for $\intr B$. We claim that
+\begin{equation}\label{local}
+ 6n_Z+3n_T+5n_V-4n_{E_0}-2n_W-4n_C\ \ge\ 6i+4i_0+i_1+i_2 .
+\end{equation}
+The sum of \eqref{local} over all $Q$, divided by two, is what we need. If $Q$ lies in the boundary of $B$, all terms vanish. So we may assume that $Q$ is in $\intr B$, and we only consider points of $\intr B$ from now on.
+
+\emph{Positions.} Use coordinates $(x,y)$ for the basis $(a,c)$. Then $v=(\alpha,1+\alpha)$ and $w=(\beta,-1-\beta)$ with $\alpha,\beta>0$. The open triangles $Z$ at $a$ and $-a$ are given by $x+|y|<1$ and $-x+|y|<1$. Their intersection is $\intr C_0$. Outside their union we have $|y|\ge1+|x|$. We need the following facts, and those that arise from them by $x\mapsto-x$.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(i)] The point $a$, the relative interiors of $R$ and of the segments $U$ at $a$, and the open sides of $C_0$ that end at $a$, lie in the open triangle $Z$ at $-a$. Indeed $-x+|y|$ is at most $1$ at $v$, $w$, $c$, $-c$ and less than $1$ at $a$.
+\item[(ii)] A point other than $\pm c$ that lies in neither open $Z$ lies in an open triangle $T$ in both lists, except that in one of the lists it may lie on an open segment $W$ instead. This follows from (i), since each list partitions $\intr B$, and since the segments $W$ of the two lists are disjoint.
+\item[(iii)] We have $|x-y|<1$ on $\intr C_1$ and $|x+y|<1$ on $\intr C_2$. So both are contained in the union of the two open triangles $Z$. An open segment $W$ lies outside this union, so neither of the two sets meets it.
+\item[(iv)] Neither $\intr C_1$ nor $\intr C_2$ meets the relative interiors of $R$ or $U$ at $a$. Indeed the line through $a$ and $v$ supports $C_1$, and $w$ does not lie strictly on the side of $C_1$. The line through $a$ and $w$ supports $C_2$, and $v$ does not lie strictly on its side.
+\item[(v)] Each open side of $C_0$ lies in the boundary of $C_1$ or of $C_2$, because it is part of a segment $V$, and every segment $V$ is a side of $C_1$ or of $C_2$.
+\end{enumerate}
+
+\emph{Contributions of the segments $V$.} Split $5n_V-4n_{E_0}-2n_W$ into the contributions of the four segments of type $V$. If $Q$ meets both open parts of such a segment, it also contains the point $\pm c$ between them, and the contribution is $5-4-2=-1$. If $Q$ meets only the part of type $E_0$, the contribution is $1$, and if it meets only the part of type $W$, it is $3$. If $Q$ contains the point $\pm c$ on the segment, then it meets both parts or neither, since $Q$ is relatively open and convex. In the latter case the contribution is $5$. Otherwise it is $0$.
+
+\emph{The case $n_C=0$.} No contribution of a segment is negative. If $n_Z=2$, the left side of \eqref{local} is at least $12$, and this is enough. If $n_Z=0$, then $i_0=i_1=i_2=0$ by (iii). By (ii) a point of $Q$ gives two triangles $T$, or a triangle $T$ and a segment $W$. In both cases the left side is at least $6$, since in the second case the segment contributes $3$. Now let $n_Z=1$. Then $i_0=0$, and $6n_Z=6i$. If $n_T\ge1$, then $3n_T\ge i_1+i_2$. If $n_T=0$, consider a point of $Q$ in $\intr C_1$, say, and the list whose triangle $Z$ does not meet $Q$. By (iii) and (iv) the point lies on an open side of $C_0$ in this list, which is not in the boundary of $C_1$. Its segment contributes $1$. A point in $\intr C_2$ gives a different side by (v). So the segments contribute at least $i_1+i_2$.
+
+\emph{The case $n_C>0$ and $\dim Q=2$.} Then $Q$ is a neighborhood of $c$ or of $-c$, so $n_Z=2$, and $6n_Z$ is at least the right side of \eqref{local}. Each of the points $\pm c$ in $Q$ lies on two segments $V$, which contribute at least $-2$, and in the boundary of two triangles $T$ that meet $Q$, one in each list. The triangles for $c$ and $-c$ are different. So the remaining terms contribute at least $6-2-4=0$ for each of these points, and the other segments contribute nothing negative.
+
+\emph{The case that $Q$ is a segment along a segment $V$ through one of the points $\pm c$ in $Q$.} Then $n_C=1$ and $i_0=0$. The two segments $V$ at this point contribute $-1+5=4$, which pays for $4n_C$. In the other list $Q$ meets the triangle $Z$ on one side of the point and a triangle $T$ on the other side. So the left side of \eqref{local} is at least $9$, and the right side is at most $8$.
+
+\emph{The remaining case.} Here $n_C>0$, and at each of the points $\pm c$ in $Q$ both segments $V$ contribute $5$. This pays for the $4$ and leaves at least $6=6i$. If $i_0$, $i_1$ or $i_2$ is $1$, then $Q$ meets a triangle $Z$ by (iii), and we get $6$ more. This proves \eqref{local}.
+\end{proof}
+
+\begin{lemma}\label{on}
+If $a$ lies on the diagonal $\ell$, then
+\[
+ L(a)\ \ge\ \min\Big\{9N(K_{\{0\}}),\ 3\min_{0<t\le1}N(K_{t\ell})\Big\}.
+\]
+\end{lemma}
+\begin{proof}
+Take coordinates with $B=\{(x,z):|x|+|z|\le1\}$, $\ell=\J\times\{0\}$ and $a=(s,0)$, $0\le s\le1$. If $s<1$, consider the three sets
+\[
+ (-1,s),\qquad\{s\},\qquad(s,1).
+\]
+If $s=1$, take $(-1,1)$, $\{1\}$ and $\{1\}$ instead. For each set $H$ and each sign of $z$, including $0$, the points with
+\[
+ |z|<1,\qquad x/(1-|z|)\in H
+\]
+form the relative interior of one of the nine pieces at $a$, and every piece arises once in this way.
+
+For fixed $H$ the number of records of $K$ that meet the piece with $z>0$ is at least the number for $z=0$. If $H$ is an open interval, this is Lemma~\ref{lift} with $t=z$. If $H=\{s\}$, use Lemma~\ref{lift} in the part of $K$ over the line $x=s(1-z)$. The same holds for $z<0$. So $L(a)$ is at least three times the sum of $n_K(H\times\{0\})$ over the three sets.
+
+This sum concerns the records of $K_\ell$, which are points and open intervals in $\J$. Let $m$ be the number of those that meet $(-1,1)$. For $0<s<1$ let $X$ be the number of open intervals that contain $s$ and $P$ the number of records $\{s\}$. An interval that contains $s$ meets all three sets, and every other record that meets $(-1,1)$ meets one of them. So the sum is $m+2X$. The records that meet $(-s,s)$ do not include the records $\{s\}$ and $\{-s\}$. Hence
+\[
+ N(K_{s\ell})\le(m-2P)+2(X+P)=m+2X .
+\]
+For $s=1$ the sum is $N(K_\ell)$ by symmetry. For $s=0$ it is again $m+2X$. In this case each record $\{0\}$ belongs to a face that has a cover on either side, as in the proof of Lemma~\ref{lift}. So $m\ge X+3P$, and $m+2X\ge3(X+P)=3N(K_{\{0\}})$. In all cases the bound follows.
+\end{proof}
+
+The coefficients on the right side of \eqref{planar} have the sum $1$, and $B$, $C_0$, $C_1$, $C_2$ are centrally symmetric parallelograms. So Lemmas~\ref{off} and~\ref{on} prove \eqref{nine} and Theorem~\ref{para}. With the bounds $\mu\ge\kappa$ and $\tau\ge\kappa$, Theorems~\ref{interval}, \ref{cross} and~\ref{para} give the first inequality in \eqref{rate}. The second is clear since $N(K)\ge\kappa(K)$.\hfill$\square$
+
+\section{Products, free sums and compositions}\label{sums}
+
+\begin{lemma}\label{sum}
+Let $D\to B$ be a projection, and extend it by the identity on $L$ to a projection $D\oplus L\to B\oplus L$. Let $K$ project onto $B\oplus L$, write $(x,z)$ for the coordinates in $B\oplus L$, and let $K'$ be the part of $K$ over $z=0$, which projects onto $B$. Then
+\begin{equation}\label{sum-bound}
+ N\big(K\times_{B\oplus L}(D\oplus L)\big)-N(K)\ \ge\ N(L)\big(N(K'\times_BD)-N(K')\big).
+\end{equation}
+\end{lemma}
+\begin{proof}
+By \eqref{residual} both sides count pairs with residual faces. The preimage in $D\oplus L$ of a proper face $\co(Y\cup H)$ of $B\oplus L$ is $\co(\rho^{-1}(Y)\cup H)$, where $\rho^{-1}(\varnothing)=\varnothing$. So the residual faces of $D\oplus L$ are the sets $\co(G\cup H)$, where $G$ is a residual face of $D$ and $H$ is any proper face of $L$, possibly empty. There are $N(L)$ choices of $H$.
+
+Fix $G$ and let $I$ be its record. The pairs with $\co(G\cup\varnothing)=G$ are given by the records of $K'$ that meet $I$. Now let $H$ be nonempty and choose $h\in\relint H$. The record of $\co(G\cup H)$ contains all points $(x,z)$ with
+\[
+ z=th,\qquad 0<t<1,\qquad x/(1-t)\in I .
+\]
+Write $\Aff I=\{x:\Lambda x=\eta\}$ with a linear map $\Lambda$, and let $M$ be the affine subspace of the points over
+\[
+ z=th,\qquad\Lambda x=(1-t)\eta .
+\]
+Here $t$ is an affine function on $M$, since $h\ne0$. It is positive somewhere on $K\cap M$, because $K$ projects onto $B\oplus L$. In $K\cap M$ the conditions $t<1$ and $x/(1-t)\in I$ define a relatively open set $U$, because $I$ is open in $\Aff I$. The part of $U$ with $t=0$ is the part of $K'$ over $I$. So Lemma~\ref{lift} gives at least as many pairs for $\co(G\cup H)$ as for $G$. The sum over $G$ and $H$ is \eqref{sum-bound}.
+\end{proof}
+
+\begin{theorem}\label{stable}
+Suppose that Kalai's conjecture holds in all dimensions below $d$. Start with the following projections of centrally symmetric polytopes.
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(i)] Linear isomorphisms, and maps to a point.
+\item[(ii)] All projections onto an interval.
+\item[(iii)] Projections onto a cross-polytope that map every vertex to a vertex or to $0$.
+\item[(iv)] The projections $B\oplus E\to B$ of Theorem~\ref{para} onto a parallelogram $B$, in particular all projections of cross-polytopes onto $B$.
+\end{enumerate}
+Form further projections by compositions, Cartesian products and free sums. Then for every projection $D\to B$ that arises in this way, and for every projection $K\to B$ with $\dim K>\dim B$ and $\dim(K\times_BD)\le d$,
+\begin{equation}\label{gain}
+ N(K\times_BD)-N(K)\ \ge\ 3^{\dim K}\big(3^{\dim D-\dim B}-1\big).
+\end{equation}
+If moreover $\dim D>\dim B$, then $N(K\times_BD)\ge3^{\dim(K\times_BD)}$.
+\end{theorem}
+\begin{proof}
+The last statement follows from \eqref{gain}, since then $\dim K<d$ and $N(K)\ge3^{\dim K}$.
+
+If $\dim D=\dim B$, the projection is an isomorphism and both sides of \eqref{gain} are zero. For the initial maps with $\dim D>\dim B$, both $K$ and $D$ have dimension less than $d$. For a map to a point, $N(K\times D)=N(K)N(D)$. In the other cases Kalai's conjecture for the sections $K_X$ and $D_X$ gives $\kappa(K)\ge3^{\dim K}$ and $\kappa(D)\ge3^{\dim D}$, and $N(E)\ge3^{\dim E}$ in (iv). So \eqref{gain} follows from Theorems~\ref{interval}, \ref{cross} and~\ref{para}.
+
+For a composition $D\to D_1\to B$ put $K_1=K\times_BD_1$. This projects onto $D_1$ with $\dim K_1-\dim D_1=\dim K-\dim B>0$, and $K_1\times_{D_1}D$ is linearly isomorphic to $K\times_BD$. The two bounds \eqref{gain} for $D_1\to B$ and $D\to D_1$ add up to the one for $D\to B$.
+
+For products and free sums it is enough to combine one map $D\to B$ with the identity on a polytope $L$, since we can change the factors one after the other and compose. For $D\times L\to B\times L$ and $K\to B\times L$, the fiber product is isomorphic to the fiber product of $D\to B$ with the composition $K\to B\times L\to B$, and \eqref{gain} is the same inequality. For a free sum use Lemma~\ref{sum}. We have $\dim K'=\dim K-\dim L>\dim B$ and $\dim(K'\times_BD)\le d$, and $N(L)\ge3^{\dim L}$ because $\dim L<\dim K\le d$. So \eqref{gain} for $K'$, multiplied by $3^{\dim L}$, gives \eqref{gain} for $K$.
+\end{proof}
+
+By (ii) we may take any expression of a Hanner polytope $B$ as an iterated product and free sum of intervals, replace each interval by a centrally symmetric polytope that projects onto it, and use the same expression to form $D$. For $B=B_n$ this gives $D=D_1\oplus\dots\oplus D_n$ with arbitrary projections $D_i\to\J$. Here the vertices of $D$ need not map to vertices of $B_n$ or to $0$.
+
+\begin{corollary}\label{products}
+All projections of Cartesian products of cross-polytopes onto a parallelogram $B$ arise as in Theorem~\ref{stable}. So do the projections $D_1\oplus F\to B$, where $F$ is any centrally symmetric polytope and $D_1$ is a product of cross-polytopes whose image is $B$.
+\end{corollary}
+\begin{proof}
+Let $D=\prod_iD_i$ project onto $B$, and let $B_i$ be the image of $D_i$, so that $B$ is the Minkowski sum of the $B_i$. We may assume that the sides of $B$ are parallel to the axes. Every edge of $B_i$ is parallel to a side of $B$, because the face of $B$ in the direction normal to this edge is the sum of the corresponding faces of the summands. The same holds if $B_i$ is a segment. So each $B_i$ is a rectangle with sides parallel to the axes, or a segment parallel to an axis, or a point. The projection factors as $\prod_iD_i\to\prod_iB_i\to B$. The first map is a product of maps from (i), (ii) and (iv). The second is the addition of coordinates, which is a product of two projections onto intervals.
+
+In the second case factor the projection as $D_1\oplus F\to B\oplus F\to B$. The first map is the free sum of $D_1\to B$ and the identity on $F$, and the second map belongs to (iv).
+\end{proof}
+
+\section{Counterexamples of least dimension}\label{least}
+
+Let $P$ be a centrally symmetric polytope with linear span $\R^d$. Let $U$ and $V$ be proper linear subspaces whose union contains all vertices of $P$, and let $W=U\cap V$. Then $U+V=\R^d$. Restrict the linear functionals in the polar polytope $P^\circ$ to $U$, $V$ and $W$. The images are the polars of the sections $P\cap U$, $P\cap V$ and $P\cap W$ in these subspaces, and
+\begin{equation}\label{polar}
+ P^\circ\cong(P\cap U)^\circ\times_{(P\cap W)^\circ}(P\cap V)^\circ .
+\end{equation}
+Indeed, two functionals on $U$ and $V$ that agree on $W$ have a unique common extension to $U+V$. If both are at most $1$ on the vertices of $P$ in $U$ and $V$, their extension is in $P^\circ$. Since $U$ and $V$ are proper, neither contains the other, and both projections onto $(P\cap W)^\circ$ have kernels of positive dimension. Polarity preserves $N$. So $P$ is a counterexample to Kalai's conjecture exactly if $P^\circ$ is.
+
+\begin{corollary}\label{cover}
+Let $P$ be a counterexample to Kalai's conjecture of least dimension, and let $U$, $V$ and $W$ be as above. Then
+\begin{enumerate}\setlength\itemsep{1pt}
+\item[(a)] $\dim W\ge2$.
+\item[(b)] If $P\cap W$ is a parallelepiped with the edge directions $t_1,\dots,t_n$, scaled so that $P\cap W=\{\sum_ix_it_i:|x_i|\le1\}$, then some vertex $\varphi$ of $P^\circ$ satisfies $0<|\varphi(t_i)|<1$ for some $i$.
+\item[(c)] If $P\cap W$ is a parallelogram, then neither $P\cap U$ nor $P\cap V$ is a free sum of parallelepipeds.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+We have $\dim P\ge6$, and Kalai's conjecture holds in all lower dimensions. If $\dim W=0$, then \eqref{polar} is a Cartesian product and $N(P)\ge3^{\dim P}$. If $\dim W=1$, use Theorem~\ref{stable}(ii).
+
+In (b) the polar of $P\cap W$ is the cross-polytope with the vertices $\pm t_i^*$ for the dual basis. If the claim fails, then $\varphi(t_i)\in\{0,1,-1\}$ for all vertices $\varphi$ of $P^\circ$ and all $i$. Since $\sum_i|\varphi(t_i)|\le1$, every vertex of $P^\circ$ restricts to $0$ or to some $\pm t_i^*$ on $W$. Every vertex of $(P\cap V)^\circ$ is the restriction of a vertex of $P^\circ$. So Theorem~\ref{stable}(iii) applies to $(P\cap V)^\circ\to(P\cap W)^\circ$, and $P$ is not a counterexample.
+
+In (c) suppose that $P\cap V$ is a free sum of parallelepipeds. Then $(P\cap V)^\circ$ is a Cartesian product of cross-polytopes that projects onto a parallelogram, and Corollary~\ref{products} applies. The case of $P\cap U$ is the same.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{matroid}]
+Let $d=\dim P$. Suppose that the vectors are split into two nonempty sets with the spans $U$ and $V$. We have to exclude that $\dim U+\dim V=d$, and that $\dim U+\dim V=d+1$ if both sets have at least two elements. In the first case both spans are proper and $W=0$. In the second case both spans have dimension at least $2$, since vectors from different antipodal pairs of vertices are not parallel. So both have dimension at most $d-1$, and $\dim W=1$. Both contradict Corollary~\ref{cover}(a). The polar polytope is also a counterexample of the same dimension.
+\end{proof}
+
+Here is a case in which part (b) can be read off from $P$. Let $U$, $V$ and $W$ be as above, and suppose that every vertex of $P$ lies on $G$ or $-G$ for every facet $G$. Suppose also that $W$ has a basis $t_1,\dots,t_n$ that consists of half-differences of vertices of $P$, and that all points $\pm t_1\pm\dots\pm t_n$ belong to $P$. Then $P$ is not a counterexample of least dimension. Indeed, every vertex $\varphi$ of $P^\circ$ has the values $\pm1$ at the vertices of $P$. So $\varphi(t_i)\in\{0,1,-1\}$ and $\sum_i|\varphi(t_i)|\le1$. The restrictions of the $\varphi$ span the dual of $W$, so their hull is the cross-polytope with the vertices $\pm t_i^*$, and Theorem~\ref{stable}(iii) applies as before. The hypothesis on $W$ holds if $W$ is parallel to a face of $P$ that is a parallelepiped. Take half of its edge vectors for the $t_i$, and use that half the difference of two points of $P$ is in $P$.
+
+\section{Limits of the bounds}\label{limits}
+
+We cannot replace the minimum $\kappa$ by the number of faces, even over an interval. Let $H$ be the hexagon with the vertices $\pm(3,0)$, $\pm(2,2)$ and $\pm(-1,3)$, and project it to the first coordinate. Then $N(H)=13$, and the fiber product of two copies of $H$ has $51<\frac13\cdot13^2$ faces. To see this, note that the vertices have different heights. By \eqref{pairs} there are $6$ pairs of vertices and $8$ pairs of a vertex and an edge, in either order. There are $16$ pairs of edges, namely the $6$ pairs of equal edges and two for each of the five gaps between consecutive heights. Finally $21$ pairs contain a copy of $H$.
+
+The bound \eqref{rate} is false for general targets of dimension two.
+
+\begin{proposition}\label{hexagon}
+There is a centrally symmetric $4$-polytope $K$ such that $K$ and the cube $D=\J^3$ project onto a hexagon $B$ with $\kappa(K)=837$, $\kappa(D)=27$ and $N(K\times_BD)=2507<\frac19\kappa(K)\kappa(D)$.
+\end{proposition}
+\begin{proof}
+Let $B=\{y\in\R^3:y_1+y_2+y_3=0,\ |y_i|\le1\}$, with the projection
+\[
+ D\to B,\qquad x\mapsto\tfrac12(x_1-x_2,\ x_2-x_3,\ x_3-x_1).
+\]
+The vertices of $B$ are the six permutations of $(1,-1,0)$.
+
+\emph{The polytope $K$.} Let $n_j\cdot u\le1$, $j\in\mathbb Z/24$, be the inequalities of a regular $24$-gon in the plane, in cyclic order, so $n_{j+12}=-n_j$. Assign two of the even indices to each vertex of $B$, in such a way that $j+12$ is assigned to $-v$ if $j$ is assigned to $v$. If $j$ is assigned to the vertex $v$ with $v_p=1$ and $v_q=-1$, put
+\[
+ t_j(y)=\varepsilon\min(1-y_p,\ 1+y_q)
+\]
+with a small $\varepsilon>0$. At each vertex $v$ there are four pairs $(j,j\pm1)$ with $j$ assigned to $v$. Choose all four of them for the vertices in two of the three antipodal pairs of vertices of $B$, and three of them for the other two vertices, again symmetrically. This makes $22$ chosen pairs. Let $K$ be the set of all $(y,u)$ with $y\in B$ and
+\[
+ n_j\cdot u\le1\ (j\text{ odd}),\qquad n_j\cdot u\le1+t_j(y)\ (j\text{ even}),\qquad(n_j+n_k)\cdot u\le2\ ((j,k)\text{ chosen}).
+\]
+Each condition with $t_j$ stands for two linear inequalities. So $K$ is a centrally symmetric $4$-polytope that projects onto $B$.
+
+\emph{The faces of $K$.} Let $K(y)$ be the polygon over $y\in B$. Near the vertex of the $24$-gon with $n_j\cdot u=n_k\cdot u=1$, where $j$ is even, use the coordinates $p=n_j\cdot u-1$ and $q=n_k\cdot u-1$. There $K(y)$ is given by $p\le t_j(y)$ and $q\le0$, and by $p+q\le0$ if $(j,k)$ is chosen. If $\varepsilon$ is small, all $24$ sides persist for all $y$, and each chosen pair with $t_j(y)>0$ gives one further side, from $(0,0)$ to $(t_j,-t_j)$. There are no other sides. If $t_j(y)=0$, then $p+q\le0$ is redundant.
+
+Let $\sigma$ be a relatively open face of $B$ and $y\in\sigma$. The point $(y,u)$ determines the inequalities of $K$ that are tight there, and hence the face of $K$ that contains it in its relative interior. Call the side $n_j\cdot u=1+t_j(y)$ and its two end points marked, for even $j$. There are $36$ marked faces of $K(y)$. Let $j$ be assigned to $v$ and let $r$ be the third index, with $v_r=0$. Since $(1-y_p)-(1+y_q)=y_r$, the sign of $y_r$ determines which of the two inequalities for $j$ are tight on the marked faces. For the other inequalities, and for all other faces of $K(y)$, the answer depends only on $\sigma$. So each unmarked face of $K(y)$ gives a face of $K$ with record $\sigma$, and each marked one gives a face with the record $\{y\in\sigma:\sn y_r=s\}$ for each sign $s\in\{0,1,-1\}$ that occurs on $\sigma$. For each $r$ there are $12$ marked faces. If $A_\sigma$ is the number of unmarked faces of $K(y)$, then
+\begin{equation}\label{hex-count}
+ n_K(Q)=A_\sigma+12\sum_{r=1}^3\big(\text{number of signs of $y_r$ on $Q$}\big)
+\end{equation}
+for every nonempty convex set $Q\subseteq\sigma$.
+
+In the interior of $B$ all $t_j$ are positive, so $K(y)$ has $46$ sides, $93$ faces, and $A_\sigma=93-36=57$. On an open edge of $B$ the $t_j$ vanish exactly for the two vertices of this edge. This removes $8$ sides for two of the edges and $7$ sides for four of them, and $A_\sigma$ is $41$ or $43$. At a vertex of $B$ they vanish for this vertex and its two neighbors. This removes $11$ sides, and $A_\sigma=35$.
+
+\emph{The value of $\kappa(K)$.} For $X=\{0\}$ we get $9N(K_{\{0\}})=9(57+36)=837$. We show that all other $X$ give at least this. By \eqref{over} we have to add up \eqref{hex-count} over the relatively open faces of $X$. Each contributes at least one sign for each $r$, which makes $36$.
+
+If $X$ is a segment, then at least two of the $y_r$ take all three signs on its interior, since only one of them can vanish on $X$. So
+\[
+ 3N(K_X)\ge3\big(57+7\cdot12\big)+3\cdot2\,(35+36)=849 .
+\]
+
+If $X$ is a polygon, all three $y_r$ take all three signs in its interior, which contributes $57+108$. If it has at least six edges, then
+\[
+ N(K_X)\ge165+6(41+36)+6(35+36)=1053 .
+\]
+If it is a parallelogram, then at least two opposite open edges lie in the interior of $B$, since otherwise the boundary of $X$ would be the boundary of $B$. Moreover, one of the three lines $y_r=0$ contains no vertex of $X$, because $X$ has only two antipodal pairs of vertices. It crosses two opposite edges, and $y_r$ takes all three signs on both. So
+\[
+ N(K_X)\ge165+2(57+36)+2(41+36)+4(35+36)+4\cdot12=837 .
+\]
+
+\emph{The other numbers.} We have $9N(D_{\{0\}})=9\cdot3=27$, and $\kappa(D)\ge27$ by Kalai's conjecture for dimensions $2$ and $3$. For $N(K\times_BD)$ add up \eqref{hex-count} over the records of the $27$ faces of the cube. Of these records $15$ lie in the interior of $B$, six are the open edges of $B$, and six are its vertices. Each $y_r$ is half a difference of two coordinates of $x$, and it takes all three signs exactly on the records of the cube itself and of the two facets on which both coordinates vary. On the other $24$ faces it has only one sign. So
+\[
+ N(K\times_BD)=15\cdot57+(2\cdot41+4\cdot43)+6\cdot35+12\cdot3\cdot(3\cdot3+24)=2507 .\qedhere
+\]
+\end{proof}
+
+We do not know whether \eqref{rate} holds for two arbitrary projections onto a parallelogram. We also do not know whether a fiber product over a hexagon can be a counterexample of least dimension. Finally, our results say nothing about polytopes whose vertices do not lie in the union of two proper subspaces.
+
+\section{Projections with small kernel}\label{projections}
+
+In this section we prove Theorem~\ref{proj}.
+
+\subsection*{Polygons over a Hanner polytope}
+
+Let $H$ be a Hanner polytope, and let $F$ be a uniformly random nonempty face of $H$, where $F=H$ is allowed. For each face $F$ choose a probability distribution $\nu_F$ on the vertices of $F$. For a function $f$ on the vertices of $H$ let $(\mathcal Mf)(F)=\sum_x\nu_F(x)f(x)$, and let $\nu=\EE\,\nu_F$ be the mean of the distributions.
+
+\begin{lemma}\label{average}
+On every Hanner polytope $H$ of positive dimension one can choose the $\nu_F$ so that $\nu_{-F}(-x)=\nu_F(x)$ for all $F$ and $x$, so that $\nu_H=\nu$, and so that
+\begin{equation}\label{variance}
+ \EE\big[(\mathcal Mf)(F)^2\big]\ \le\ \tfrac23\sum_x\nu(x)f(x)^2\qquad\text{whenever }f(-x)=-f(x)\text{ for all }x .
+\end{equation}
+\end{lemma}
+\begin{proof}
+For an interval let $\nu_F$ be uniform on the vertices of $F$. An odd function has values $\pm c$ at the end points, and both sides of \eqref{variance} are $\frac23c^2$.
+
+Let $H=H_1\times H_2$, and suppose that we have chosen distributions for the factors. The faces of $H$ are the products $F_1\times F_2$. Choose $\nu_{F_1\times F_2}=\nu_{F_1}\otimes\nu_{F_2}$. Then $\nu=\nu_1\otimes\nu_2=\nu_H$ and $\mathcal M=\mathcal M_1\otimes\mathcal M_2$. The operators $\mathcal M_i$ have norm at most $1$ on all functions by Jensen's inequality, and norm at most $\sqrt{2/3}$ on odd functions. They map even functions to even functions and odd ones to odd ones, for the reflection $F\mapsto-F$. An odd function on the product is a sum of an element of $\mathrm{odd}\otimes\mathrm{even}$ and an element of $\mathrm{even}\otimes\mathrm{odd}$. These two spaces are orthogonal, and so are their images. The norm of $\mathcal M$ is at most $\sqrt{2/3}$ on each of them, and \eqref{variance} follows.
+
+Let $H=H_1\oplus H_2$. Put $\delta_i=1/N(H_i)\le\frac13$. We obtain a uniform face $F$ of $H$ from independent uniform faces $F_1$ and $F_2$ of the summands. Replace $F_i$ by the empty face if $F_i=H_i$. If both become empty let $F=H$, and otherwise let $F$ be the join of the two results. If only $F_i$ is proper, put $\nu_F=\nu_{F_i}$. If both are proper, put $\nu_F=\frac12(\nu_{F_1}+\nu_{F_2})$. Since $\nu_{H_i}=\nu_i$, the mean of $\nu_{F_i}$ over the proper faces of $H_i$ is also $\nu_i$. So the mean of $\nu_F$ over the proper nonempty faces of $H$ is $w_1\nu_1+w_2\nu_2$ with
+\[
+ w_1=\frac{(1-\delta_1)\delta_2+\frac12(1-\delta_1)(1-\delta_2)}{1-\delta_1\delta_2}=\frac{(1-\delta_1)(1+\delta_2)}{2(1-\delta_1\delta_2)},
+\]
+and $w_2$ is given by the same formula with the indices exchanged. We choose this mixture for $\nu_H$, and then $\nu=\nu_H$.
+
+Let $f$ be odd with the restrictions $f_1$ and $f_2$ to the vertices of the summands. Then $\mathcal Mf$ vanishes at $H$, and $\mathcal M_if_i$ vanishes at $H_i$. If $F_1$ and $F_2$ are both proper, the mixed term in $\frac14(\mathcal M_1f_1+\mathcal M_2f_2)^2$ has the mean zero, by independence and symmetry. So
+\[
+ \EE\big[(\mathcal Mf)^2\big]=\sum_{i}\Big(\delta_j+\tfrac14(1-\delta_j)\Big)\EE\big[(\mathcal M_if_i)^2\big]\le\tfrac23\sum_i\tfrac14(1+3\delta_j)\sum_x\nu_i(x)f_i(x)^2,
+\]
+where $j\ne i$ is the other index. Finally $\frac14(1+3\delta_j)\le w_i$, since
+\[
+ 2(1-\delta_i)(1+\delta_j)-(1+3\delta_j)(1-\delta_i\delta_j)=(1-\delta_j)\big(1-(2+3\delta_j)\delta_i\big)\ \ge\ 0
+\]
+for $\delta_i,\delta_j\le\frac13$.
+\end{proof}
+
+\begin{lemma}\label{union}
+For each vertex $x$ of a Hanner polytope $H$ of positive dimension let $A_x$ be a finite set of rays in a plane, starting at $0$, that positively span the plane. Suppose that $A_{-x}=-A_x$. Then
+\[
+ \EE\,\Big|\bigcup_{x\in F}A_x\Big|\ \ge\ 4 .
+\]
+\end{lemma}
+\begin{proof}
+If $A_x$ contains three rays on three different lines, let $R_x$ consist of three such rays. Otherwise all rays of $A_x$ lie on two lines, and since they positively span the plane, all four rays on these lines are in $A_x$. Let $R_x$ consist of these four. We can choose $R_{-x}=-R_x$.
+
+For each line $g$ through $0$ choose one of its two rays, and let $f_g(x)$ be $1$ if $R_x$ contains this ray but not the opposite one, $-1$ if it contains only the opposite one, and $0$ otherwise. This is an odd function. Take a face $F$ and choose a vertex $x$ from the distribution $\nu_F$ of Lemma~\ref{average}. Let $p$ and $q$ be the probabilities that $R_x$ contains the first and the second ray of $g$. The number of rays of $g$ in $\bigcup_{x\in F}R_x$ is at least
+\begin{equation}\label{line}
+ \1\{p>0\}+\1\{q>0\}\ \ge\ p+q+\mathcal M(f_g^2)(F)-(\mathcal Mf_g)(F)^2 .
+\end{equation}
+If $q=0$, the right side is $2p-p^2\le1$, and the case $p=0$ is the same. If $p,q>0$, let $r$ be the probability that both rays occur. Then $\mathcal M(f_g^2)=p+q-2r$, and the right side is at most $2(p+q-r)\le2$.
+
+We add \eqref{line} over all lines and take the mean over $F$. Let $s_x$ be the number of lines of which $R_x$ contains exactly one ray. By \eqref{variance} the result is at least
+\[
+ \sum_x\nu(x)\Big(|R_x|+s_x-\tfrac23s_x\Big)=\sum_x\nu(x)\Big(|R_x|+\tfrac13s_x\Big)=4,
+\]
+since $(|R_x|,s_x)$ is $(3,3)$ or $(4,0)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{proj}(b)]
+If $\dim H=0$, then $P$ is a polygon with at least four sides, and $N(P)\ge9$. Let $\dim H>0$ and let $\pi\colon P\to H$ be the projection. For a vertex $x$ of $H$ the fiber $P_x$ is a polygon. Let $A_x$ be the set of its outer normal rays, in the dual of the kernel of $\pi$. These sets satisfy the hypotheses of Lemma~\ref{union}.
+
+Let $F$ be a nonempty face of $H$, let $F^*=\pi^{-1}(F)$ be the corresponding face of $P$, and let $\mathcal S_F$ be the set of the faces of $P$ whose record lies in $\relint F$. The sets $\mathcal S_F$ partition the nonempty faces of $P$. We show that
+\begin{equation}\label{layer}
+ |\mathcal S_F|\ \ge\ 1+2\,\Big|\bigcup_{x\in F}A_x\Big| .
+\end{equation}
+The face $F^*$ belongs to $\mathcal S_F$ and has dimension $\dim F+2$, since it contains a polygon $P_x$. Let $x$ be a vertex of $F$ and $e$ an edge of $P_x$. Then $P_x$ is a face of $F^*$, so $e$ is the intersection of the facets of $F^*$ that contain it. One of these facets does not contain $P_x$, and it meets $P_x$ exactly in $e$. Its normal, restricted to the kernel of $\pi$, spans the outer normal ray of $e$ in $P_x$. So different rays in the union belong to different facets $G$ of $F^*$, all of them with nonzero restricted normals.
+
+Let $G$ be such a facet. Its affine hull meets the translates of the kernel in lines, so $\dim\pi(G)=\dim F$, and $G\in\mathcal S_F$. Choose a point $y\in\relint\pi(G)$ that is not in the image of any face of $G$ of dimension less than $\dim F$. The fiber of $G$ over $y$ is a segment, because $y$ is the image of a point of $\relint G$. Its end points lie in the relative interiors of facets of $G$. These two facets are different, because otherwise the whole segment would lie in one facet of $G$, while its interior lies in $\relint G$. Both belong to $\mathcal S_F$, since $y\in\relint F$. So $G$ has at least two facets in $\mathcal S_F$. Every face of codimension two of $F^*$ is contained in exactly two facets of $F^*$. Hence the number of these faces in $\mathcal S_F$ is at least the number of facets $G$, and \eqref{layer} follows.
+
+The sum of \eqref{layer} over all $F$ and Lemma~\ref{union} give $N(P)\ge N(H)(1+2\cdot4)=9N(H)=3^d$.
+\end{proof}
+
+The proof uses only the face lattice of $H$ and its antipodal map. In terms of the polar polytope $Q=P^\circ$, the result says that $N(Q)\ge3^d$ if $Q$ has a section by a $(d-2)$-dimensional linear subspace that is a Hanner polytope and whose facets are faces of $Q$. Indeed, the fiber of $P$ over a vertex $x$ of $H$ is the face of $P$ that corresponds to the smallest face of $Q$ that contains the facet of $H^\circ=Q\cap\Lambda$ polar to $x$. The fiber has dimension two exactly if this face of $Q$ has dimension $d-3$, so that it is the facet itself.
+
+\subsection*{One-dimensional kernels over a cross-polytope}
+
+Now we prove Theorem~\ref{proj}(a). The case $d=1$ is trivial. Let $k=d-1\ge1$, let $C=B_k$ be the cross-polytope, and let $P\subset\R^k\times\R$ project onto $C$ by $(x,t)\mapsto x$. Choose a point of $P$ over each $e_i$ and the opposite points over $-e_i$. After a linear change $(x,t)\mapsto(x,t-h(x))$ all these points have $t=0$. So we may assume that $C\times\{0\}\subseteq P$. Then
+\[
+ P=\{(x,t):x\in C,\ -r(-x)\le t\le r(x)\}
+\]
+with a concave, piecewise linear function $r\ge0$ on $C$. Let $\Sigma$ be the subdivision of $C$ by the projections of the faces of the graph of $r$, that is, of the faces of $P$ on which a functional with positive last coefficient is maximal. We call these the \emph{upper} faces of $P$. On each cell of $\Sigma$ the function $r$ is affine.
+
+The polar polytope $Q=P^\circ$ satisfies $D\times\{0\}\subseteq Q\subseteq D\times\R$ for the cube $D=\J^k$. So it has the same form, with a function $f\ge0$ on $D$ and a subdivision of $D$ into cells.
+
+\emph{Notation.} Let $\Omega$ be the set of the $3^k$ words $\{0,1,-1\}^k$, which we now regard as sets of signed letters $\pm i$ that do not contain both $i$ and $-i$. Two words are \emph{compatible} if their union is a word. A nonempty word $S$ gives a proper face $F_S$ of $C$, with the vertices $\pm e_i$ for the letters $\pm i$ in $S$. Any word $T$ gives a face $D_T$ of the cube, on which the coordinates in $T$ are fixed at their signs. In particular $D_\varnothing=D$.
+
+Let $\mathcal U$ be the set of all nonempty words $S$ such that $r$ is positive somewhere on $F_S$. It is closed under taking larger words. Let $\mathcal J$ be the set of its minimal elements. The zero set of $f$ is
+\begin{equation}\label{zero}
+ Z=\bigcup_{J\in\mathcal J}D_J .
+\end{equation}
+To see this let $y\in\relint D_T$. Then $f(y)>0$ exactly if $y\cdot x+st\le1$ holds for some $s>0$ and all vertices $(x,t)$ of $P$. This fails exactly if there is a vertex with $y\cdot x=1$ and $t>0$. The points $x\in C$ with $y\cdot x=1$ are those of $F_T$, and there are none if $T=\varnothing$. The part of $P$ over $F_T$ is a face of $P$, so it has a vertex with $t>0$ exactly if $r$ is positive somewhere on $F_T$. So $f(y)=0$ exactly if $T\in\mathcal U$.
+
+\emph{A formula for $N(P)$.} For a nonempty word $S$ let $m_S$ be the number of cells of $\Sigma$ whose relative interiors lie in $\relint F_S$, and let $m_*$ be the number of those whose relative interiors lie in $\intr C$. If $S\notin\mathcal U$, then $r=0$ on $F_S$, and $m_S=1$. Let $i=|\mathcal U\cap(-\mathcal U)|$. We claim that
+\begin{equation}\label{roof}
+ \tfrac12\big(N(P)-3^{k+1}\big)=m_*+\sum_{S\in\mathcal U}(m_S+1)-i-3^k .
+\end{equation}
+There are $m_*+\sum_{S\in\mathcal U}m_S+3^k-1-|\mathcal U|$ upper faces of $P$, and as many lower faces. Let $z$ be the number of proper nonempty faces $F_S$ over which all fibers of $P$ are points. These are the $F_S$ with $S\notin\mathcal U$ and $-S\notin\mathcal U$, so $z=3^k-1-2|\mathcal U|+i$. The corresponding faces $F_S\times\{0\}$ of $P$ are both upper and lower faces. There are no others of this kind. Indeed, over the projection of such a face all fibers are points, so it lies in some $F_S\times\{0\}$ of this kind, and $r$ does not subdivide $F_S$. The remaining faces of $P$ are those on which only functionals with last coefficient $0$ are maximal. They are the preimages of the other $3^k-z$ nonempty faces of $C$. So
+\[
+ N(P)=2\Big(m_*+\sum_{S\in\mathcal U}m_S+3^k-1-|\mathcal U|\Big)-z+(3^k-z),
+\]
+and \eqref{roof} follows. We have to show that its right side is not negative.
+
+\emph{Cells in the boundary.} For $J\in\mathcal J$ and $S\supseteq J$ we have
+\begin{equation}\label{cells}
+ m_S+1\ge2^{|J|}.
+\end{equation}
+First, $m_S\ge m_J$. It is enough to add one letter to a word $S'$. A cell with relative interior in $\relint F_{S'}$ is a proper face of some cell of full dimension in the larger simplex, and in this cell it has a cover that is not contained in $F_{S'}$. The relative interior of the cover lies in the relative interior of the larger simplex, and the cover meets $F_{S'}$ exactly in the given cell. So different cells have different covers.
+
+Second, $m_J\ge2^{|J|}-1$. This is clear for $|J|=1$. Otherwise $r$ vanishes on the boundary of $F_J$ and is positive in its relative interior. Let $G$ be one of the $2^{|J|}-2$ proper nonempty faces of $F_J$. A short segment from a point of $\relint G$ into $\relint F_J$ begins in a cell $R$ that contains $G$ as a face. The affine function $r$ on $R$ vanishes on $G$ and increases along the segment. So $G$ has a cover in $R$ on which $r$ is positive outside $G$. The cover determines $G$ as its set of zeros of $r$, and its relative interior lies in $\relint F_J$. These covers have positive dimension. One more cell is a vertex of $\Sigma$ at which $r$ is maximal on $F_J$. This proves \eqref{cells}.
+
+\emph{Cells in the interior.} Call $J\in\mathcal J$ \emph{paired} if $-J\in\mathcal J$, and \emph{single} otherwise. We say that $J\in\mathcal J$ is \emph{eligible} for a word $T$ if it is compatible with $T$ and, in case it is paired, $J\cap T\ne\varnothing$. Let $\mathcal L$ be the set of the words $T\in\Omega$ for which no element of $\mathcal J$ is eligible. We show that
+\begin{equation}\label{interior}
+ m_*\ge|\mathcal L| .
+\end{equation}
+Let $T\in\mathcal L$ and $n=\dim D_T=k-|T|$. If $D_J$ meets $D_T$, then $J$ is compatible with $T$. Since $J$ is not eligible, it is paired and $J\cap T=\varnothing$, so $J$ uses only coordinates that are free on $D_T$. The same holds for $-J$. So $Z\cap D_T$ is a union of proper faces of $D_T$, and it is symmetric about the center of $D_T$.
+
+Consider the cells $R$ of the subdivision of $D$ with $\relint R\subseteq\relint D_T$. We claim that the number of those with $R\cap Z=\varnothing$ is odd. We use the Euler characteristic with compact supports. It is additive, and it is $(-1)^m$ for a relatively open convex set of dimension $m$. The sets $\relint R$ partition $\relint D_T$, so $\sum_R(-1)^{\dim R}=(-1)^n$. Let $G$ be a cell in the boundary of $D_T$, and let $O$ be a small open ball around a point of $\relint G$. The sets $O\cap\relint R$ with $R\supseteq G$ partition the convex set $O\cap\relint D_T$, so also
+\[
+ \sum_{R\supseteq G}(-1)^{\dim R}=(-1)^n .
+\]
+Since $f$ is affine and nonnegative on $R$, the set $R\cap Z$ is empty or a proper face of $R$, and in the latter case its nonempty faces $G$ satisfy $\sum_G(-1)^{\dim G}=1$. Therefore
+\[
+ \sum_{R:\,R\cap Z=\varnothing}(-1)^{\dim R}=\sum_R(-1)^{\dim R}\Big(1-\sum_{G\subseteq R\cap Z}(-1)^{\dim G}\Big)=(-1)^n\Big(1-\sum_{G\subseteq Z\cap D_T}(-1)^{\dim G}\Big).
+\]
+The cells $G$ in $Z\cap D_T$ are the faces of $D_T$ that lie in $Z$, because $f$ vanishes on them. They come in pairs of opposite faces of the same dimension. So the last sum is even, and the claim follows.
+
+For each $T\in\mathcal L$ choose one such cell $R_T$. Its lift $\widehat R_T$ to the graph of $f$ is a face of $Q$ on which the last coordinate is positive. The corresponding face of $P=Q^\circ$ is
+\[
+ \{p\in P:p\cdot q=1\text{ for all }q\in\widehat R_T\}.
+\]
+It is the set where the functional of a point in $\relint\widehat R_T$ is maximal, so it is an upper face of $P$. Its projection meets $\intr C$. Otherwise it would lie in a proper face of $C$, and there would be a $y\in D$ with $y\cdot x=1$ on the projection. Then $(y,0)$ would belong to the face of $Q$ corresponding to this face of $P$, which is $\widehat R_T$, but the last coordinate is positive on $\widehat R_T$. So we get a cell of $\Sigma$ that is counted by $m_*$. Different $T$ give different cells $R_T$ and hence different faces of $P$. This proves \eqref{interior}.
+
+\emph{Counting words.} By \eqref{roof} and \eqref{interior} it remains to show that
+\begin{equation}\label{words}
+ |\Omega\setminus\mathcal L|\ \le\ \sum_{S\in\mathcal U}(m_S+1)-i .
+\end{equation}
+We use the following fact. \emph{Let $\mathcal X$ be a nonempty set of words that contains every subset of each of its elements. Then there is a permutation $\phi$ of $\mathcal X$ such that $R$ and $\phi(R)$ have no common letter, for all $R\in\mathcal X$.} Indeed, let $E_{R,R'}=1$ if $R\cap R'=\varnothing$ and $E_{R,R'}=0$ otherwise. By inclusion--exclusion $E_{R,R'}=\sum_{G\subseteq R\cap R'}(-1)^{|G|}$, so
+\[
+ E=\Lambda\,\mathrm{diag}\big((-1)^{|G|}\big)\Lambda^{\mathsf T},\qquad\Lambda_{R,G}=\1\{G\subseteq R\}.
+\]
+If we order $\mathcal X$ by size, $\Lambda$ is triangular with ones on the diagonal. So $\det E\ne0$, and a nonzero term of the determinant gives $\phi$. Note that $R$ and $\phi(R)$ may contain opposite letters.
+
+Order $\mathcal J$ with the paired elements first, followed by the single ones by increasing size. For each word $T\notin\mathcal L$ let $J$ be the first eligible element of $\mathcal J$, and assign $T$ to the word $S=T\cup J\in\mathcal U$. Then $J$ is the first element of $\mathcal J$ that is contained in $S$. For suppose that an earlier element $G$ is contained in $S$. Then $G$ is compatible with $T$, and $G\cap T\ne\varnothing$ because $G\not\subseteq J$. So $G$ is eligible for $T$, contrary to the choice of $J$.
+
+Divide $\mathcal U$ into blocks according to the first element $J\in\mathcal J$ contained in $S$. Let $\mathcal A$ be the union of the blocks of the paired $J$. It consists of all $S$ that contain some paired element, so $-\mathcal A=\mathcal A$.
+
+Let $S$ be in the block of a paired $J$. The words $T$ assigned to $S$ satisfy $T\cup J=S$ and $T\cap J\ne\varnothing$, so there are at most $2^{|J|}-1$ of them. By \eqref{cells} this is at most $(m_S+1)-1$.
+
+Let $J$ be single. Its block consists of the words $J\cup R$ with $R\in\mathcal X$, where $\mathcal X$ is the set of all words on the other coordinates for which $J\cup R$ contains no earlier element of $\mathcal J$. This set contains $\varnothing$, and it contains the subsets of its elements. Let $\mathcal Y\subseteq\mathcal X$ be the set of those $R$ for which $-(J\cup R)$ contains an earlier element. All words assigned to the block are among the $2^{|J|}|\mathcal X|$ words
+\[
+ T=R'\cup I,\qquad R'\in\mathcal X,\ I\subseteq J .
+\]
+For each $R\in\mathcal Y$ we find two of these words that are not assigned to the block. Let $G\subseteq-(J\cup R)$ be an earlier element. It is single, because otherwise $-G$ would be a paired element contained in $J\cup R$. So $|G|\le|J|$. Also $G\ne-J$, since $J$ is single. Hence $G$ does not contain all letters of $-J$, and there is a letter $j\in J$ with $-j\notin G$. Let $R'=\phi(R)$ for the permutation $\phi$ of $\mathcal X$. The letters of $G$ outside $-J$ are in $-R$, and $R'$ has no letter in common with $R$. So $G$ is compatible with both $R'$ and $R'\cup\{j\}$. Since $G$ is single, it is eligible for these two words. It comes before $J$, so the two words are not assigned to the block of $J$. Different $R$ give different $R'$. By \eqref{cells} the number of words assigned to the block is at most
+\[
+ 2^{|J|}|\mathcal X|-2|\mathcal Y|\ \le\ \sum_{S\text{ in the block}}(m_S+1)-2|\mathcal Y| .
+\]
+
+Write $\mathcal Y_J$ for the set $\mathcal Y$ of the block of $J$. We claim that $i=|\mathcal A|+2\sum_J|\mathcal Y_J|$, where $J$ runs over the single elements. Suppose that $S$ and $-S$ both belong to $\mathcal U$ but not to $\mathcal A$. The first elements contained in $S$ and in $-S$ are single, and they are different, since no nonempty word is contained in both. If the one in $-S$ comes first, then $S$ corresponds to an element of $\mathcal Y_J$ for its block and $-S$ does not. So each such pair $\{S,-S\}$ is counted once in $\sum_J|\mathcal Y_J|$. If we add up the bounds for all blocks, we get \eqref{words}, and Theorem~\ref{proj}(a) follows.\hfill$\square$
+
+\section{Formalization and checks}\label{formal}
+
+The bound \eqref{strong} is proved in Lean~4 with Mathlib. The formal statement concerns two convex hulls of finite sets in finite-dimensional real normed spaces, each invariant under $x\mapsto-x$, and a linear functional on each that is positive somewhere. A face is a nonempty convex extreme subset, so the whole polytope is counted and the empty face is not. If $u\ge0$ is at most $3N(K_0)$ and at most $N(K_s)$ for all $s>0$, and $v$ satisfies the same for $D$, then
+\[
+ CC'+\tfrac12(u-C)_+(v-C')_+\le N(K\times_\R D)\qquad\text{and}\qquad\tfrac13uv\le N(K\times_\R D).
+\]
+The images of the two functionals may differ. The proof uses only the three standard axioms of Lean. The additive form \eqref{additive}, the other theorems, and the passage from Theorem~\ref{interval} to Theorem~\ref{matroid} are not formalized.
+
+We also tested the results with exact rational arithmetic. One program computes the faces of a polytope from its inequalities. On several thousand random pairs of small polytopes it confirmed Theorem~\ref{interval}, Theorem~\ref{cross} for $n=2$ and $3$, the bounds for $L(a)$ in Lemmas~\ref{off} and~\ref{on}, the count of pairs in the proof of Theorem~\ref{para}, Lemma~\ref{sum}, and the bound \eqref{gain} for products and free sums of projections of polygons onto intervals. In dimensions up to six or seven it found no violation.
+The same holds for Theorem~\ref{proj} in dimensions up to five. Lemma~\ref{average} was checked for $51$ Hanner polytopes of dimension at most four.
+For Proposition~\ref{hexagon} the program computed all faces of $K\times_BD$ for a rational $24$-gon and $\varepsilon=\frac1{1000}$ and found $2507$. None of the proofs depends on a program.
+
+The Lean proof and the programs are at
+\begin{center}
+\url{https://github.com/macklpgr/symmetric-fiber-products}
+\end{center}
+
+\section*{Contributions and use of AI}
+
+The mathematics in this paper was found and first written down by AI systems run by Mack Grenfell. GPT-6.3 Astra, working in Codex, found the theorems, the proofs and the example over the hexagon, and wrote the Lean proof. Claude Opus 5.6 checked each proof again, merged several drafts into this paper, restated the main results in terms of $\kappa$, rewrote the text, added the self-contained Lean statement and wrote the test programs. No person has checked the proofs, and the paper has not been peer reviewed. Lean has checked only the part described in Section~\ref{formal}.
+
+\begin{thebibliography}{99}\small
+\bibitem{CP} G.~R.~Chambers and E.~Portnoy, \emph{A note on Kalai's $3^d$ conjecture}, Electron. J. Combin. \textbf{33} (2026), no.~3, P3.24. \arx{2211.09215}.
+\bibitem{DL} J.~A.~De Loera, E.~Fang, S.~Guo, J.~Lu, S.~Morales, Y.~Yao and H.~Zheng, \emph{A short certified proof of Kalai's $3^d$ conjecture in dimension five}, preprint, 2026, \arx{2612.32282}.
+\bibitem{FHSZ} R.~Freij, M.~Henze, M.~W.~Schmitt and G.~M.~Ziegler, \emph{Face numbers of centrally symmetric polytopes produced from split graphs}, Electron. J. Combin. \textbf{20} (2013), no.~2, P32. \arx{1201.5790}.
+\bibitem{Kalai} G.~Kalai, \emph{The number of faces of centrally-symmetric polytopes}, Graphs Combin. \textbf{5} (1989), 389--391. \dto{10.1007/BF01788696}.
+\bibitem{KO} A.~Kharoof and C.~Okay, \emph{Vertex structure of fiber products of probability polytopes}, preprint, 2026, \arx{2603.19479}.
+\bibitem{Kit} K.~Kitamura, \emph{Kalai's $3^d$ conjecture in dimension five}, manuscript and Lean proof, 11 October 2026. \url{https://github.com/KitaKen1/kalai-three-pow-five}.
+\bibitem{SW} R.~Sanyal and M.~Winter, \emph{Kalai's $3^d$ conjecture for unconditional and locally anti-blocking polytopes}, Proc. Amer. Math. Soc. \textbf{153} (2025), no.~1, 279--290. \arx{2308.02909}.
+\bibitem{SWZ} R.~Sanyal, A.~Werner and G.~M.~Ziegler, \emph{On Kalai's conjectures concerning centrally symmetric polytopes}, Discrete Comput. Geom. \textbf{41} (2009), 183--198. \arx{0708.3661}.
+\bibitem{Stanley} R.~P.~Stanley, \emph{On the number of faces of centrally-symmetric simplicial polytopes}, Graphs Combin. \textbf{3} (1987), 55--66.
+\end{thebibliography}
+\end{document}
